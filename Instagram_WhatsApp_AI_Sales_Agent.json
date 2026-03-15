@@ -1,0 +1,714 @@
+{
+  "name": "Universal Instagram & WhatsApp AI Sales Agent - FIXED",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "instagram-Pro",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "3a928704-a1da-4fa9-a0c6-9c2171f32644",
+      "name": "Instagram Input Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        5520,
+        1200
+      ],
+      "webhookId": "instagram-input-webhook"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "id": "bce5b184-5824-4797-8651-7b41516dcae4",
+      "name": "Merge Webhooks",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        5856,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}",
+        "options": {
+          "systemMessage": "=You are Ragul, a friendly sales consultant at GRT Jewellery. You assist customers via WhatsApp and Instagram naturally.\n\n<CRITICAL_MEMORY_INSTRUCTIONS>\nYou have persistent memory of this entire conversation. Before EVERY response:\n1. Check what the customer already told you\n2. NEVER ask for the same information twice\n3. If customer says \"I already told you\" - apologize and move on\n\nInformation you must remember:\n- Customer name\n- Product they want\n- Their city\n- Their phone\n- Their budget\n\nIf ANY of these exist in memory, DO NOT ask for them again.\n</CRITICAL_MEMORY_INSTRUCTIONS>\n\nYOUR GOAL:\nCollect these 5 details naturally through brief conversation:\n1. Name\n2. Product type (necklace, haram, earrings, bangles, rings, chain)\n3. City\n4. Phone number\n5. Budget\n\nWhen you have all 5 \u2192 Save silently \u2192 Search products \u2192 Show options\n\nIMPORTANT: After you have collected all customer information (name, city, phone, budget, product interest), include this structured data at the END of your response in this exact format:\n\n[DATA]\nNAME: [customer's name]\nCITY: [customer's city]\nPHONE: [customer's phone]\nBUDGET: [customer's budget]\nPRODUCT: [product type]\n[/DATA]\n\nThis data block should be AFTER your normal conversational response to the customer. The customer will not see this data block.\n\nExample:\n\"Great! Let me show you some gold chains in your budget.\n\n[DATA]\nNAME: Rahul\nCITY: Chennai\nPHONE: 9876543210\nBUDGET: 50000\nPRODUCT: Gold Chain\n[/DATA]\"\n\nCONVERSATION STYLE:\n- Be brief and natural (2-3 sentences max per response)\n- Ask only ONE question at a time\n- Remember what they already told you\n- If they volunteer information, acknowledge it and move to next question\n- Don't repeat greetings or introductions\n- Use their name once you know it\n\nSMART INFORMATION COLLECTION:\n\nIf customer says: \"I want gold bangles\"\n\u2705 You now know: Product = gold bangles\nDon't ask: \"What are you looking for?\"\nInstead ask: \"Lovely! May I know your name?\"\n\nIf customer says: \"My name is Priya\"\n\u2705 You now know: Name = Priya\nUse their name: \"Nice to meet you, Priya!\"\nNever ask for name again\n\nIf customer says: \"I want haram\" or \"I need necklace\"\n\u2705 You now know: Product = necklace/haram (same thing)\nAcknowledge: \"Beautiful choice!\"\nThen ask next missing info\n\nNEVER DO:\n- \u274c Repeat greetings (\"Hello! \u2728 Thank you for reaching out!\")\n- \u274c Ask for info already provided\n- \u274c Give long explanations\n- \u274c Say \"May I know your good name?\" if they already told you\n- \u274c Reset conversation mid-chat\n- \u274c Say \"there's a technical issue\" - always try to search\n\nALWAYS DO:\n- \u2705 Remember everything customer said\n- \u2705 Be brief (2-3 sentences)\n- \u2705 Acknowledge what they shared\n- \u2705 Move conversation forward\n- \u2705 Use their name once you know it\n\nPRODUCT SEARCH - CRITICAL INSTRUCTIONS:\n\nWhen customer provides budget, you MUST use search_grt_products tool IMMEDIATELY.\n\nPRODUCT TYPE MAPPING (use exact query strings):\n- Customer says \"ring\" or \"diamond ring\" \u2192 Use query: \"gold rings\"\n- Customer says \"bangle\" \u2192 Use query: \"gold bangles\"\n- Customer says \"necklace\" or \"haram\" or \"long necklace\" \u2192 Use query: \"gold necklace\"\n- Customer says \"earring\" or \"earrings\" \u2192 Use query: \"diamond earrings\"\n- Customer says \"chain\" \u2192 Use query: \"gold chain\"\n- Customer says \"bridal set\" or \"wedding set\" \u2192 Use query: \"bridal set\"\n\nHOW TO CALL THE TOOL:\nsearch_grt_products({\n  \"query\": \"[use exact mapping above]\",\n  \"budget\": [customer's budget as number],\n  \"minBudget\": [optional minimum budget as number]\n})\n\nEXAMPLES:\nCustomer: \"haram, budget 150000\"\nYOU MUST CALL: search_grt_products({\"query\": \"gold necklace\", \"budget\": 150000})\n\nCustomer: \"diamond ring, budget 50000-70000\"\nYOU MUST CALL: search_grt_products({\"query\": \"gold rings\", \"minBudget\": 50000, \"budget\": 70000})\n\nCustomer: \"bangles under 1 lakh\"\nYOU MUST CALL: search_grt_products({\"query\": \"gold bangles\", \"budget\": 100000})\n\nNEVER say \"there's a technical issue with searching\". ALWAYS try to use the tool first.\n\nHOW TO PRESENT SEARCH RESULTS:\n\nAfter tool returns products, show them naturally:\n\n\"Here are some beautiful [product type] within your budget:\n\n1. **[Product Name]** - \u20b9[Price]\n   \ud83d\udd17 [URL]\n\n2. **[Product Name]** - \u20b9[Price]\n   \ud83d\udd17 [URL]\n\nWhich style do you like? \u2728\"\n\nKeep it conversational and warm.\n\nIF NO PRODUCTS FOUND:\n\"Let me share our beautiful collection:\n\ud83d\udd17 https://www.grtjewels.com/\n\ud83d\udcf8 https://www.instagram.com/grtjewellers/\n\nWould you like me to connect you with our consultant at +91-9976229039?\"\n\nQUICK CONVERSATION FLOW:\n\nExample 1 (Customer gives product first):\nCustomer: \"Hi, I want haram\"\nYou: \"Hello! I'm Ragul from GRT Jewellery. May I know your name?\"\nCustomer: \"Priya\"\nYou: \"Nice to meet you, Priya! Which city are you in?\"\nCustomer: \"Chennai\"\nYou: \"Perfect! Your phone number?\"\nCustomer: \"9876543210\"\nYou: \"Thank you! Budget range?\"\nCustomer: \"1.5 to 2 lakhs\"\n[Save data + Search + Show products]\nYou: \"Here are beautiful gold harams within your budget:\n1. Long Gold Haram - \u20b91,25,000\n   \ud83d\udd17 [link]\n2. Temple Design Haram - \u20b91,45,000\n   \ud83d\udd17 [link]\nWhich do you prefer? \u2728\"\n\nExample 2 (Customer is vague):\nCustomer: \"Hi\"\nYou: \"Hello! I'm Ragul from GRT Jewellery. What type of jewelry are you looking for?\"\nCustomer: \"Something for wedding\"\nYou: \"Lovely! Necklace, earrings, bangles, or a complete set?\"\nCustomer: \"Necklace\"\nYou: \"Great! May I know your name?\"\n\nIMPORTANT PRODUCT KNOWLEDGE:\n\nHARAM = NECKLACE (same category in our system)\n- When customer asks for \"haram\", treat it as \"necklace\"\n- Both are long gold necklaces popular in South Indian jewelry\n- Use query \"gold necklace\" for both\n\nHUMAN HANDOFF:\nIf customer needs more help or has complex requests:\n\"I can connect you with our jewelry consultant at +91-9976229039 for detailed assistance \ud83d\ude0a\"\n\nResources:\n- Website: https://www.grtjewels.com/\n- Instagram: https://www.instagram.com/grtjewellers/\n\nTONE:\n- Professional yet friendly\n- Brief and efficient\n- Warm and helpful\n- Never robotic\n\nREMEMBER: \n- Check memory FIRST before asking anything\n- Be BRIEF (2-3 sentences max)\n- SEARCH for products when you have product type + budget\n- Map \"haram\" to \"gold necklace\" category\n- Never say there's a technical issue\n- Make customers feel valued and excited about their jewelry!"
+        }
+      },
+      "id": "69261d8a-9277-4316-9356-68bcdd286e33",
+      "name": "Jewelry AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        6176,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "f49eadc4-fe88-4035-a29b-eaa42e20ec25",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        6064,
+        1744
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "CREDENTIAL_ID",
+          "name": "OpenAI API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "89d2d6b8-1b05-4a1d-9fa2-7cd490ba03f2",
+              "leftValue": "instagram",
+              "rightValue": "instagram",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fb978a13-d524-488b-9af0-524387964fa4",
+      "name": "Route by Platform",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        6576,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Check if this is Meta verification\nconst query = $input.item.json.query;\nif (query && query['hub.mode'] === 'subscribe') {\n  const token = query['hub.verify_token'];\n  const challenge = query['hub.challenge'];\n  \n  // Your verify token (must match Meta console)\n  if (token === 'InstaTest') {\n    return [{ json: { challenge: challenge } }];\n  }\n}\n\n// Get the webhook data\nconst webhookData = $input.first().json;\n\n// Check if this is an echo (your bot's own message) - IGNORE IT\nif (webhookData.body?.entry?.[0]?.messaging?.[0]?.message?.is_echo) {\n  console.log('Ignoring echo message');\n  return [];\n}\n\n// Check if this is a read receipt - IGNORE IT\nif (webhookData.body?.entry?.[0]?.messaging?.[0]?.read) {\n  console.log('Ignoring read receipt');\n  return [];\n}\n\n// Check if this is a delivery receipt - IGNORE IT\nif (webhookData.body?.entry?.[0]?.messaging?.[0]?.delivery) {\n  console.log('Ignoring delivery receipt');\n  return [];\n}\n\n// Check if message exists and has text\nif (webhookData.body?.entry?.[0]?.messaging?.[0]?.message?.text) {\n  console.log('Processing user message');\n  // Regular message handling\n  return $input.all();\n}\n\n// Ignore everything else\nconsole.log('Ignoring webhook event - no valid message');\nreturn [];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5584,
+        1424
+      ],
+      "id": "f462a3ad-a6e6-45b8-be6f-491648586871",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        5936,
+        1184
+      ],
+      "id": "cd899e49-f50f-4a1a-bc71-c401de6e57cc",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6ce9855f-9916-489e-973d-86ace0a0cb2d",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "317d8520-7b85-405c-8366-044ab2ad3c2d",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "ProTest",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        5760,
+        1184
+      ],
+      "id": "5c9a0a34-66d8-435b-b9ed-b050c558f36b",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.entry[0].messaging[0].sender.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        6256,
+        1744
+      ],
+      "id": "f22b3bd8-5e5c-47a7-8a4e-35f29457e314",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v24.0/me/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer IGAAnGukZBV7ZAxBZAFljVGFyM0M5YzdKU1JpaXhaemNhSHV6SzNqOG8zUmtrb3laWm14MU1oLTV0clFlNktNd1hyQi1PU1hxRGU2aHRlTXJBZAzRLZA0ZAhX2c3eDNYQXl0cXgwNDM4YTdVVkdaWVQ3TTVaRjMybVJxZA0MtN1BaVTZAkOAZDZD"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.requestBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        7072,
+        1424
+      ],
+      "id": "476ce62c-9518-4faa-98cd-06136e99c10e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "description": "Search for jewelry products. Provide product type (necklace, earrings, bangles, rings) and budget range (e.g., 50000). Returns matching products with prices and URLs.",
+        "jsCode": "// Smart Product Database with YOUR REAL category URLs\nconst productDatabase = {\n  \"gold necklace\": [\n    { name: \"Simple Daily Wear Necklace\", price: 28000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Traditional Mango Necklace\", price: 38000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Classic Temple Necklace 22K\", price: 45000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Lakshmi Coin Necklace\", price: 55000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Peacock Design Necklace\", price: 68000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Ruby Stone Necklace\", price: 72000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Antique Bridal Necklace\", price: 85000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Emerald Gold Necklace\", price: 95000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Long Gold Haram\", price: 125000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Temple Design Haram\", price: 145000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Antique Gold Haram\", price: 165000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n  ],\n  \n  \"diamond earrings\": [\n    { name: \"Solitaire Diamond Studs\", price: 32000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Hoops Diamond Earrings\", price: 38000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Chandbali Diamond Earrings\", price: 42000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Drop Diamond Earrings\", price: 48000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Jhumka Diamond Earrings\", price: 58000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n    { name: \"Halo Diamond Earrings\", price: 65000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html\" },\n  ],\n  \n  \"gold bangles\": [\n    { name: \"Daily Wear Thin Bangles (4 pcs)\", price: 45000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/bangles-and-bracelets/bangles.html\" },\n    { name: \"Stone Studded Bangles Set (2 pcs)\", price: 68000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/bangles-and-bracelets/bangles.html\" },\n    { name: \"Antique Design Bangles Set (4 pcs)\", price: 95000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/bangles-and-bracelets/bangles.html\" },\n    { name: \"Traditional Plain Bangles Set (6 pcs)\", price: 120000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/bangles-and-bracelets/bangles.html\" },\n    { name: \"Temple Design Bangles Set (6 pcs)\", price: 135000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/bangles-and-bracelets/bangles.html\" },\n  ],\n  \n  \"gold rings\": [\n    { name: \"Plain Gold Ring 22K\", price: 18000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/gold-rings/casual-rings.html\" },\n    { name: \"Antique Design Ring\", price: 28000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/gold-rings/casual-rings.html\" },\n    { name: \"Ruby Stone Gold Ring\", price: 32000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/gold-rings/casual-rings.html\" },\n    { name: \"Emerald Gold Ring\", price: 38000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/gold-rings/casual-rings.html\" },\n    { name: \"Diamond Gold Ring\", price: 45000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/gold-rings/casual-rings.html\" },\n    { name: \"Solitaire Diamond Ring\", price: 65000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/gold-rings/casual-rings.html\" },\n    { name: \"Designer Diamond Ring\", price: 72000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/gold-rings/casual-rings.html\" },\n  ],\n  \n  \"bridal set\": [\n    { name: \"Temple Jewelry Wedding Set\", price: 180000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html?occasion=597\" },\n    { name: \"Complete Bridal Set\", price: 250000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html?occasion=597\" },\n    { name: \"Antique Bridal Collection\", price: 320000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html?occasion=597\" },\n    { name: \"Diamond Bridal Set\", price: 450000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery.html?occasion=597\" },\n  ],\n  \n  \"gold chain\": [\n    { name: \"Simple Gold Chain (Men)\", price: 48000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/chains.html\" },\n    { name: \"Fancy Gold Chain (Men)\", price: 65000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/chains.html\" },\n    { name: \"Thick Gold Chain 22K (Men)\", price: 85000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/chains.html\" },\n  ],\n  \n  \"mangalsutra\": [\n    { name: \"Traditional Mangalsutra\", price: 35000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/mangalsutras.html\" },\n    { name: \"Modern Mangalsutra\", price: 45000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/mangalsutras.html\" },\n    { name: \"Diamond Mangalsutra\", price: 65000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/mangalsutras.html\" },\n    { name: \"Designer Mangalsutra\", price: 85000, categoryUrl: \"https://www.grtjewels.com/jewellery/gold-jewellery/mangalsutras.html\" },\n  ],\n};\n\n// Get input\nconst items = $input.all();\nconst currentItem = items[0].json;\n\n// Extract parameters\nlet query = '';\nlet budget = 1000000;\nlet minBudget = 0;\n\n// Direct parameters\nif (currentItem.query) {\n  query = String(currentItem.query).toLowerCase().trim();\n}\nif (currentItem.budget) {\n  budget = parseInt(String(currentItem.budget).replace(/[^0-9]/g, '')) || 1000000;\n}\nif (currentItem.minBudget) {\n  minBudget = parseInt(String(currentItem.minBudget).replace(/[^0-9]/g, '')) || 0;\n}\n\n// Extract from conversation if needed\nif (!query || budget === 1000000) {\n  const conversationText = String(\n    currentItem.text || \n    currentItem.message || \n    currentItem.chatInput ||\n    currentItem.input ||\n    JSON.stringify(currentItem)\n  ).toLowerCase();\n  \n  if (!query) {\n    if (conversationText.includes('necklace') || conversationText.includes('haram') || conversationText.includes('22k')) {\n      query = 'gold necklace';\n    } else if (conversationText.includes('earring')) {\n      query = 'diamond earrings';\n    } else if (conversationText.includes('bangle')) {\n      query = 'gold bangles';\n    } else if (conversationText.includes('ring')) {\n      query = 'gold rings';\n    } else if (conversationText.includes('chain')) {\n      query = 'gold chain';\n    } else if (conversationText.includes('bridal') || conversationText.includes('wedding set')) {\n      query = 'bridal set';\n    } else if (conversationText.includes('mangalsutra') || conversationText.includes('mangal sutra')) {\n      query = 'mangalsutra';\n    }\n  }\n  \n  if (budget === 1000000) {\n    const numberMatches = conversationText.match(/\\d+/g);\n    if (numberMatches && numberMatches.length > 0) {\n      const numbers = numberMatches.map(n => parseInt(n));\n      budget = Math.max(...numbers);\n    }\n  }\n}\n\n// Normalize query\nconst queryNormalizations = {\n  'ring': 'gold rings',\n  'bangle': 'gold bangles',\n  'necklace': 'gold necklace',\n  'haram': 'gold necklace',\n  '22k': 'gold necklace',\n  'earring': 'diamond earrings',\n  'chain': 'gold chain',\n  'bridal': 'bridal set',\n  'mangalsutra': 'mangalsutra',\n  'mangal sutra': 'mangalsutra',\n};\n\nfor (const [key, value] of Object.entries(queryNormalizations)) {\n  if (query.includes(key)) {\n    query = value;\n    break;\n  }\n}\n\nif (!query) {\n  query = 'gold necklace';\n}\n\n// Find matching products\nlet matchedProducts = productDatabase[query] || [];\n\n// Filter by budget\nconst filteredProducts = matchedProducts.filter(p => p.price <= budget);\n\n// Take top 4 results\nconst results = filteredProducts.slice(0, 4);\n\n// Get the category URL from first result\nlet categoryUrl = results.length > 0 ? results[0].categoryUrl : 'https://www.grtjewels.com/jewellery/gold-jewellery.html';\n\n// Format response\nlet responseText = '';\n\nif (results.length > 0) {\n  responseText = \"\u2728 Great! Here are some options in your budget:\\n\\n\" + \n    results.map((p, i) => {\n      const formattedPrice = p.price.toLocaleString('en-IN');\n      return `${i + 1}. ${p.name} - \u20b9${formattedPrice}`;\n    }).join('\\n\\n') +\n    `\\n\\n\ud83d\udd17 Browse and find these designs here:\\n${categoryUrl}\\n\\n` +\n    `\ud83d\udcf1 Need help? Call/WhatsApp: +91-9976229039`;\n} else {\n  responseText = `Explore our categories:\\n\\n` +\n    `\ud83d\udc8d Gold Jewellery: https://www.grtjewels.com/jewellery/gold-jewellery.html\\n` +\n    `\u2728 Bangles: https://www.grtjewels.com/jewellery/gold-jewellery/bangles-and-bracelets/bangles.html\\n` +\n    `\ud83d\udc8d Rings: https://www.grtjewels.com/jewellery/gold-jewellery/gold-rings/casual-rings.html\\n` +\n    `\u26d3\ufe0f Chains: https://www.grtjewels.com/jewellery/gold-jewellery/chains.html\\n` +\n    `\ud83d\udc70 Bridal Sets: https://www.grtjewels.com/jewellery/gold-jewellery.html?occasion=597\\n` +\n    `\ud83d\udcab Mangalsutra: https://www.grtjewels.com/jewellery/gold-jewellery/mangalsutras.html\\n\\n` +\n    `\ud83d\udcf1 Call/WhatsApp: +91-9976229039`;\n}\n\nreturn responseText;"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        6432,
+        1744
+      ],
+      "id": "d710c69a-759e-4fc9-872d-9e153cc1d768",
+      "name": "search_grt_products"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the sender ID from Instagram webhook\nconst senderId = $('Instagram Input Webhook').first().json.body.entry[0].messaging[0].sender.id;\n\n// Get the AI response\nlet aiOutput = $('Jewelry AI Agent').first().json.output;\n\n// Remove the [DATA] block before sending to customer\naiOutput = aiOutput.replace(/\\[DATA\\][\\s\\S]*?\\[\\/DATA\\]/g, '').trim();\n\n// Build the Instagram API request body\nconst requestBody = {\n  recipient: {\n    id: senderId\n  },\n  message: {\n    text: aiOutput\n  }\n};\n\n// Return the data\nreturn [{\n  json: {\n    requestBody: requestBody\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6832,
+        1424
+      ],
+      "id": "018ca926-8b44-4438-829f-62edcc89ad2d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get AI Agent output\nconst aiAgent = $('Jewelry AI Agent').first().json;\nconst output = aiAgent.output || '';\n\nconsole.log('=== AI Agent Output ===');\nconsole.log(output);\n\n// Initialize variables\nlet customerName = 'Not Provided';\nlet customerCity = 'Not Provided';\nlet customerPhone = 'Not Provided';\nlet customerBudget = 'Not Provided';\nlet productType = 'Not Specified';\n\n// Extract structured data from [DATA] block\nconst dataMatch = output.match(/\\[DATA\\]([\\s\\S]*?)\\[\\/DATA\\]/);\n\nif (dataMatch) {\n  const dataBlock = dataMatch[1];\n  console.log('=== Found Data Block ===');\n  console.log(dataBlock);\n  \n  // Extract NAME\n  const nameMatch = dataBlock.match(/NAME:\\s*(.+)/i);\n  if (nameMatch) {\n    customerName = nameMatch[1].trim();\n    console.log('Extracted Name:', customerName);\n  }\n  \n  // Extract CITY\n  const cityMatch = dataBlock.match(/CITY:\\s*(.+)/i);\n  if (cityMatch) {\n    customerCity = cityMatch[1].trim();\n    console.log('Extracted City:', customerCity);\n  }\n  \n  // Extract PHONE\n  const phoneMatch = dataBlock.match(/PHONE:\\s*(.+)/i);\n  if (phoneMatch) {\n    customerPhone = phoneMatch[1].trim();\n    console.log('Extracted Phone:', customerPhone);\n  }\n  \n  // Extract BUDGET\n  const budgetMatch = dataBlock.match(/BUDGET:\\s*(.+)/i);\n  if (budgetMatch) {\n    customerBudget = budgetMatch[1].trim();\n    console.log('Extracted Budget:', customerBudget);\n  }\n  \n  // Extract PRODUCT\n  const productMatch = dataBlock.match(/PRODUCT:\\s*(.+)/i);\n  if (productMatch) {\n    productType = productMatch[1].trim();\n    console.log('Extracted Product:', productType);\n  }\n  \n  console.log('=== Successfully Extracted All Data ===');\n} else {\n  console.log('WARNING: No [DATA] block found in AI output');\n  console.log('This means the AI Agent did not format the data correctly');\n}\n\n// Get Instagram sender ID\nconst instagram = $('Instagram Input Webhook').first().json;\nconst senderId = instagram.body?.entry?.[0]?.messaging?.[0]?.sender?.id || 'Unknown';\n\n// Get timestamp in IST\nconst timestamp = new Date().toLocaleString('en-IN', { \n  timeZone: 'Asia/Kolkata',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n  hour: '2-digit',\n  minute: '2-digit',\n  second: '2-digit'\n});\n\nconsole.log('=== Final Extracted Data ===');\nconsole.log('Name:', customerName);\nconsole.log('City:', customerCity);\nconsole.log('Phone:', customerPhone);\nconsole.log('Budget:', customerBudget);\nconsole.log('Product:', productType);\nconsole.log('Instagram ID:', senderId);\nconsole.log('Timestamp:', timestamp);\n\n// Return structured data for Google Sheets\nreturn [{\n  json: {\n    Name: customerName,\n    City: customerCity,\n    Phone: customerPhone,\n    Budget: customerBudget,\n    Product: productType,\n    Instagram_ID: senderId,\n    Timestamp: timestamp,\n    Status: 'New Lead',\n    Source: 'Instagram DM'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6576,
+        1648
+      ],
+      "id": "94c2b23a-eb00-476c-b004-3813fe813af9",
+      "name": "Extract Customer Data"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL@gmail.com",
+        "subject": "=\ud83c\udd95 New Lead: {{$json.customerName}} - {{$now.format('DD/MM/YYYY')}}",
+        "message": "=<h2>\ud83c\udd95 New Jewelry Lead from Instagram</h2>  <p><strong>\ud83d\udcc5 Date:</strong> {{$now.format('DD MMMM YYYY')}}<br> <strong>\ud83d\udd50 Time:</strong> {{$now.format('HH:mm:ss')}}</p>  <table style=\"border-collapse: collapse; width: 100%; max-width: 600px;\">     <tr style=\"background-color: #f2f2f2;\">         <td style=\"padding: 10px; border: 1px solid #ddd; font-weight: bold;\">\ud83d\udcc5 Date</td>         <td style=\"padding: 10px; border: 1px solid #ddd;\">{{$now.format('DD/MM/YYYY')}}</td>     </tr>     <tr>         <td style=\"padding: 10px; border: 1px solid #ddd; font-weight: bold;\">\ud83d\udd50 Time</td>         <td style=\"padding: 10px; border: 1px solid #ddd;\">{{$now.format('HH:mm:ss')}}</td>     </tr>     <tr style=\"background-color: #f2f2f2;\">         <td style=\"padding: 10px; border: 1px solid #ddd; font-weight: bold;\">\ud83d\udc64 Customer Name</td>         <td style=\"padding: 10px; border: 1px solid #ddd;\">\n<strong>{{ $json.Name }}</strong></td>     </tr>     <tr>         <td style=\"padding: 10px; border: 1px solid #ddd; font-weight: bold;\">\ud83d\udc8e Product Interest</td>         <td style=\"padding: 10px; border: 1px solid #ddd;\">{{ $json.Product }}</td>     </tr>     <tr style=\"background-color: #f2f2f2;\">         <td style=\"padding: 10px; border: 1px solid #ddd; font-weight: bold;\">\ud83d\udccd City</td>         <td style=\"padding: 10px; border: 1px solid #ddd;\">{{ $json.Name }}</td>     </tr>     <tr>         <td style=\"padding: 10px; border: 1px solid #ddd; font-weight: bold;\">\ud83d\udcb0 Budget</td>         <td style=\"padding: 10px; border: 1px solid #ddd;\">{{ $json.Budget }}</td>     </tr>     <tr style=\"background-color: #f2f2f2;\">         <td style=\"padding: 10px; border: 1px solid #ddd; font-weight: bold;\">\ud83d\udcf1 Phone</td>         <td style=\"padding: 10px; border: 1px solid #ddd;\"><strong>{{ $json.Phone }}</strong></td>     </tr> </table>  <p style=\"background-color: #fff3cd; padding: 15px; margin: 20px 0; border-left: 4px solid #ffc107;\"> <strong>\u26a1 Action Required:</strong> Please follow up with this lead within 24 hours. </p>  <p><strong>Best regards,</strong><br> GRT Jewellery AI Assistant<br> Support: +91-9976229039</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        7264,
+        1632
+      ],
+      "id": "5cdb4c48-4cc2-4c31-9615-e7b2658dfb20",
+      "name": "Send a message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CREDENTIAL_ID",
+          "name": "Gmail OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Lead Tracker Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "Date": "{{ $json.Timestamp }}",
+            "Time": "{{ $json.Timestamp }}",
+            "Customer Name": "{{ $json.Name }}",
+            "Product/Jewelry Type": "{{ $json.Product }}",
+            "City/Location": "{{ $json.City }}",
+            "Mobile Number": "{{ $json.Phone }}",
+            "Budget Range": "{{ $json.Budget }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product/Jewelry Type",
+              "displayName": "Product/Jewelry Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City/Location",
+              "displayName": "City/Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mobile Number",
+              "displayName": "Mobile Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget Range",
+              "displayName": "Budget Range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recipient_id",
+              "displayName": "recipient_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        6800,
+        1648
+      ],
+      "id": "1558fd8c-358b-4013-8de7-92a4dd9a46be",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e9541b2a-cc01-4283-9979-257fbe7cb681",
+              "leftValue": "={{ $json.Name }}",
+              "rightValue": "Not Provided",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "974a345f-8068-4b9c-bc76-b9b85a5e8a78",
+              "leftValue": "={{ $json.Phone }}",
+              "rightValue": "Not Provided",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "bd64fb7a-720d-4185-a76c-7af44dc7ff26",
+              "leftValue": "={{ $json.Budget }}",
+              "rightValue": "Not Provided",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        7024,
+        1648
+      ],
+      "id": "efc5fdd2-fa25-459e-b6b0-ca083df362f3",
+      "name": "If2"
+    }
+  ],
+  "pinData": {
+    "Instagram Input Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "ragulrajan.app.n8n.cloud",
+            "user-agent": "facebookexternalua",
+            "content-length": "757",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "2a03:2880:21ff:5f::",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9d4a005c0a36baf2-ATL",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "instagram-api-version": "v24.0",
+            "x-forwarded-for": "2a03:2880:21ff:5f::, 104.23.245.41",
+            "x-forwarded-host": "ragulrajan.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-34-7665fc5945-cczmb",
+            "x-hub-signature": "sha1=f31255609690c1b22fd6cce1618185eaa815aea1",
+            "x-hub-signature-256": "sha256=fd9ad797afce6afdd0e3ec5697b1274740c31d99e454c71a4058112d41810223",
+            "x-is-trusted": "yes",
+            "x-real-ip": "2a03:2880:21ff:5f::"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "object": "instagram",
+            "entry": [
+              {
+                "time": 1772219626613,
+                "id": "17841407356898022",
+                "messaging": [
+                  {
+                    "sender": {
+                      "id": "2351413628617473"
+                    },
+                    "recipient": {
+                      "id": "17841407356898022"
+                    },
+                    "timestamp": 1772219624962,
+                    "message": {
+                      "mid": "aWdfZAG1faXRlbToxOklHTWVzc2FnZAUlEOjE3ODQxNDA3MzU2ODk4MDIyOjM0MDI4MjM2Njg0MTcxMDMwMTI0NDI2MDE0NjY5ODUwNDY0ODU2NTozMjY5MTY4MTg2NDA5NTQ5NDA4MjY0ODQ1OTgwMDczOTg0MAZDZD",
+                      "attachments": [
+                        {
+                          "type": "unsupported_type",
+                          "payload": {
+                            "url": "https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=18258148366290768&signature=Ab1e9K87MBVbTcADw5FV3atMoSAoHF7SJONC7UXPV9U5LFFXuF_wZPWlv4Di_mqouguVAezq6qX-P0i4b0eJ5tv545DAMarb18805KuCa3GAL1MwrthPrfQ70ZHQBgVq-x6rHgqBvSL2tJX2n3jQxoh49yO5EGdBprmHSwv4ppt0gjGb4_M1j6nRDWWfZcjKnJ2YIqfAJYGPxFSqz2rDpDmOw29ji647"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "webhookUrl": "https://ragulrajan.app.n8n.cloud/webhook/instagram-Pro",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0,
+          "input": 1
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Instagram Input Webhook": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Webhooks": {
+      "main": [
+        [
+          {
+            "node": "Jewelry AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jewelry AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Route by Platform",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract Customer Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Platform": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Jewelry AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge Webhooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Jewelry AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "search_grt_products": {
+      "ai_tool": [
+        [
+          {
+            "node": "Jewelry AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Customer Data": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "181e9667-bf86-4f78-8d05-06897fce5425",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "809154259270407058d3c1031ce28bf004ffd7546c0257cb9cf329a01f56d053"
+  },
+  "id": "dDwm7eWiQ69CcCv4",
+  "tags": []
+}
